@@ -394,7 +394,7 @@ function draw(){
  const f=flow();if(!f)return;
  const W=Math.max($('wrap').clientWidth,756),cw=W/6,nw=Math.min(cw-38,136),pad=52,H=(f.rows-1)*f.rh+pad*2,C=$('canvas');
  C.style.cssText=`width:${W}px;height:${H}px`;G={};
- for(const[k,[c,r,,,z]]of Object.entries(f.n)){const w=z==2?Math.min(cw*1.22,176):nw,h=z?46:84;G[k]={x:cw*(c+.5),y:pad+r*f.rh,w,h}}
+ for(const[k,[c,r,,,z]]of Object.entries(f.n)){const w=z==2?Math.min(cw*1.22,176):nw,h=z?46:92;G[k]={x:cw*(c+.5),y:pad+r*f.rh,w,h}}
  let ps='',ls='';
  f.e.forEach(([a,b,k,l],i)=>{const A=G[a],B=G[b],R=B.x>A.x?1:-1,g=6;let d,lx,ly,an='middle';
   if(k==='v'){const D=B.y>A.y?1:-1;d=`M${A.x} ${A.y+D*A.h/2}V${B.y-D*(B.h/2+g)}`;lx=A.x+9;ly=(A.y+B.y)/2+5;an='start'}
