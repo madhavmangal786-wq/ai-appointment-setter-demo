@@ -31,7 +31,7 @@ nav a{flex:none;font:600 16px "Barlow Semi Condensed",Barlow,sans-serif;color:va
 nav a[aria-current]{background:var(--on);color:#fff}
 nav i{flex:none;width:18px;height:1.5px;background:var(--on)}
 nav span{flex:none;margin:0 10px 0 28px;font-weight:500;font-size:15px}
-nav a.add{border-style:dashed;margin-right:8px}
+nav a.add{border-style:dashed;margin-right:8px}nav a.solo{margin-left:20px}
 main{padding-block:20px 48px}
 h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05;margin:0;font-weight:700}
 .top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}
@@ -120,6 +120,24 @@ form .main{grid-column:1/-1;min-height:50px;font-size:18px}
 .agent h3{margin:0 0 4px;font-size:16px;color:var(--mid);font-weight:600}
 .agent ul{margin:0;padding-left:18px}.agent p{margin:0}
 .go{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.ben{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:28px;align-items:start}
+.stage2{background:var(--soft);border-radius:12px;padding:clamp(22px,3.2vw,46px);min-height:clamp(420px,calc(100vh - 170px),600px);display:flex;flex-direction:column;animation:come .35s ease-out}
+.stage2 h2{font-size:clamp(32px,3.9vw,54px);line-height:1.04;margin:0;font-weight:700;text-wrap:balance}
+.stage2 p{font-size:clamp(19px,1.8vw,24px);line-height:1.35;margin:16px 0 0;max-width:30em;color:var(--mid)}
+.stage2 .big{list-style:none;margin:30px 0 0;padding:0;display:grid;gap:14px}
+.stage2 .big li{display:flex;align-items:center;gap:16px;font:600 clamp(23px,2.4vw,33px)/1.15 "Barlow Semi Condensed",Barlow,sans-serif;background:var(--bg);border-radius:8px;padding:18px 20px}
+.stage2 .big .i{width:30px;height:30px}
+.vis{margin-top:auto;padding-top:34px;font-weight:600;font-size:17px}
+.vis u{text-decoration:none;display:flex;align-items:center;justify-content:center;border-radius:6px;background:var(--yel);color:var(--on);height:52px;font:700 21px/1 "Barlow Semi Condensed",Barlow,sans-serif;animation:come .35s ease-out backwards;animation-delay:calc(var(--n,0)*45ms)}
+.vis u.off{background:transparent;border:1.5px dashed var(--mid)}.vis u.ink{background:var(--ink);color:var(--bg)}
+.vis .cells{display:grid;gap:6px}.vis .row{margin-top:18px}.vis .row:first-child{margin-top:0}.vis .row>span{display:flex;justify-content:space-between;margin-bottom:7px}
+.vis .line{display:flex;align-items:center;flex-wrap:wrap;gap:12px}.vis .line u{padding:0 20px;gap:10px;height:60px}.vis .line>i{flex:1 1 20px;max-width:90px;height:3px;background:var(--ink)}.vis s{opacity:.6;padding:0 12px;font:600 21px "Barlow Semi Condensed",Barlow,sans-serif}
+@keyframes come{from{opacity:.3;transform:translateY(8px)}}
+#blist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#blist button{width:100%;white-space:normal;text-align:left;justify-content:flex-start;align-items:baseline;gap:12px;border-color:var(--line);line-height:1.2;padding:11px 14px}
+#blist button[aria-current]{background:var(--yel);border-color:var(--yel);color:var(--on)}
+#blist li.gap{margin-top:12px}#blist b{width:.7em;flex:none}
+.ctl.two #play{display:none}
 footer{margin-top:28px;color:var(--mid);font-size:14px}
 .dial{border:2.5px solid var(--ink);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;height:clamp(500px,calc(100vh - 190px),640px);background:var(--bg)}
 .dial>div:first-child{background:var(--ink);color:var(--bg);padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 21px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
@@ -144,10 +162,10 @@ footer{margin-top:28px;color:var(--mid);font-size:14px}
 body{display:grid;grid-template-columns:204px minmax(0,1fr);align-items:start}
 header{position:sticky;top:0;height:100vh;overflow-y:auto}
 header>div{display:block;padding:24px 18px}
-header b{display:block;width:auto;font-size:25px;margin:0 0 26px 4px}
+header b{display:block;width:auto;font-size:25px;margin:0 0 20px 4px}
 nav{flex-direction:column;align-items:stretch;overflow:visible}
 nav i{width:2px;height:14px;margin-left:20px}
-nav span{margin:30px 0 8px 2px}nav a.add{margin:0 0 8px}
+nav span{margin:20px 0 8px 2px}nav a.add{margin:0 0 8px}nav a.solo{margin:14px 0 0}
 main{width:100%;margin:0;padding-inline:26px}
 .work{grid-template-columns:minmax(0,1fr) 296px;gap:22px}
 }
@@ -156,12 +174,12 @@ main{width:100%;margin:0;padding-inline:26px}
 #v-flow .say{margin-top:30px}
 #v-flow #scen{margin-top:18px}
 #v-flow .cad{margin-top:44px}
-@media(min-width:861px){main{padding-top:28px}.ctl{margin:26px 4px 0;padding-top:26px;border-top:2px solid var(--on)}.side{position:sticky;top:28px}}
+@media(min-width:861px){main{padding-top:28px}.ctl{margin:18px 4px 0;padding-top:20px;border-top:2px solid var(--on)}.side{position:sticky;top:28px}}
 @media(min-width:861px) and (min-height:860px){#v-flow .top{margin-bottom:38px}#v-flow .canvas{margin-top:52px}#v-flow .say{margin-top:42px}#v-flow #scen{margin-top:24px}#v-flow .cad{margin-top:58px}}
 @media(min-width:1500px){main{padding-inline:44px}.work{grid-template-columns:minmax(0,1fr) 330px;gap:32px}}
 @media(max-width:1180px){.work{grid-template-columns:minmax(0,1fr)}.side{position:static}.phone{height:620px}}
-@media(max-width:1040px){.setup{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.work,.setup{grid-template-columns:minmax(0,1fr)}header{position:sticky;top:0;z-index:5}header>div{display:block;padding-block:8px}header b{display:none}.ctl{grid-template-columns:2fr 1fr 1fr;margin:8px 4px 4px}.ctl #play{grid-column:auto;min-height:44px;font-size:16px}.dial,.chain{scroll-margin-top:130px}}
+@media(max-width:1040px){.ben{grid-template-columns:minmax(0,1fr)}.stage2{min-height:440px}.setup{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.work,.setup{grid-template-columns:minmax(0,1fr)}header{position:sticky;top:0;z-index:5}header>div{display:block;padding-block:8px}header b{display:none}.ctl{grid-template-columns:2fr 1fr 1fr;margin:8px 4px 4px}.ctl.two{grid-template-columns:1fr 1fr}.ctl #play{grid-column:auto;min-height:44px;font-size:16px}.dial,.chain{scroll-margin-top:130px}}
 @media(max-width:560px){.chain{grid-template-columns:minmax(0,1fr);gap:12px}.chain li{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center}.chain li+li::before{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -217,6 +235,10 @@ main{width:100%;margin:0;padding-inline:26px}
       <div class="go"><a class="b main" href="#new-lead">Next: new lead</a></div>
     </div>
   </div>
+</section>
+<section id="v-ben" hidden>
+  <div class="top"><h1>Benefits</h1></div>
+  <div class="ben"><div class="stage2" id="stage2" aria-live="polite"></div><ol id="blist"></ol></div>
 </section>
 <section id="v-flow" hidden>
   <div class="top"><h1 id="title"></h1></div>
@@ -313,7 +335,7 @@ const F={
 // the contractor's words must not assume anything about Dana
 F['check-in'].s['Cancelled'][2][4]='l:Dana called me and cancelled';
 F['check-in'].s['They met'][2][2]='Mike answers in plain words.';
-const NAV=[['setup','Onboarding'],['new-lead','New lead'],['booked','Appointment booked'],['rebook','Rebook'],['call-text','Call + text',1],['check-in','Contractor check-in',1]];
+const NAV=[['setup','Onboarding'],['new-lead','New lead'],['booked','Appointment booked'],['rebook','Rebook'],['call-text','Call + text',1],['check-in','Contractor check-in',1],['benefits','Benefits',2]];
 const TRY=['2 hours later','Next morning','Day 2, evening','Day 4, midday','Day 6, morning','Day 9, evening','Day 14, midday'];
 const CH=[['form','Form sent'],['bot','Answers read'],['done','Agent built'],['call','Client tests it'],['stg','Leads connected']];
 const onto={bk:'booked',rb:'rebook',B:'rebook'};
@@ -387,6 +409,28 @@ $('lead').onsubmit=e=>{e.preventDefault();call()};
 $('lead').oninput=()=>{S.L={};for(const k of LF)S.L[k]=$('l-'+k).value;for(const k of LS)S.L[k]=$('l-'+k).selectedIndex};
 $('hang').onclick=()=>{const early=!$('talk').querySelector('.a');endCall('Call ended');if(early)idle()};
 
+/* ---- benefits: one point per press of Next ---- */
+const many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''),cells=(n,cols,f)=>`<div class="cells" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">${many(n,f)}</div>`;
+const B=[
+ ['2.5x more calling time than a human setter','A setter dials about 3 hours of an 8-hour day. AI dials for all 8, at a lower hourly cost.',()=>`<div class="row"><span>Human setter<b>3 hours</b></span>${cells(8,8,i=>`<u class="${i<3?'ink':'off'}" style="--n:${i}"></u>`)}</div><div class="row"><span>AI<b>8 hours</b></span>${cells(8,8,i=>`<u style="--n:${i+4}"></u>`)}</div>`],
+ ['Speed to lead','Calls right away, before other contractors do. Higher response and booking rates.',()=>`<div class="line"><u class="ink">Lead comes in</u><i></i><u style="--n:5">${ico('call')}AI calls</u><i></i><u class="off" style="--n:14;color:var(--mid)">Other contractors</u></div>`],
+ ['Reliable','Can dial 24/7, at the lead’s preferred time, with consistent results.',()=>`<div class="row"><span>Midnight<b>Lead’s preferred time: 5 pm</b></span>${cells(24,12,i=>`<u class="${i===17?'ink':''}" style="--n:${i/2}">${i===17?ico('call'):''}</u>`)}</div>`],
+ ['Never misses a follow-up','Up to 7 follow-ups for every lead.',()=>cells(7,7,i=>`<u style="--n:${i*2};height:78px;font-size:32px">${i+1}</u>`)],
+ ['Handles many leads at once','20 leads come in together, and all 20 get called.',()=>cells(20,10,i=>`<u style="--n:${i%10}">${ico('call')}</u>`)],
+ ['Set up once','No hiring, no retraining.',()=>`<div class="line"><u>${ico('done')}Set up</u><s>Hiring</s><s>Retraining</s></div>`],
+ ['Automated client reporting','Data at your fingertips to plan and improve campaigns.',()=>['Leads','Calls answered','Appointments booked'].map((t,i)=>`<div class="row" style="margin-top:10px"><u class="${i===2?'':'ink'}" style="--n:${i*4};width:${100-i*26}%;justify-content:flex-start;padding:0 16px">${t}</u></div>`).join('')],
+ ['Outcome',['Higher booking rate → more jobs','Happier clients and leads'],'done'],
+ ['Keep in mind before building',['Keep the contractor as backup','One-time training needed','Periodic improvements'],'form']];
+function ben(){
+ const k=S.b||0,[t,d,v]=B[k],o=$('stage2').cloneNode();
+ o.innerHTML=`<h2>${t}</h2>`+(k<7?`<p>${d}</p><div class="vis" aria-hidden="true">${v()}</div>`:`<ul class="big">${d.map(x=>`<li>${ico(v)}${x}</li>`).join('')}</ul>`);
+ $('stage2').replaceWith(o);
+ $('blist').innerHTML=B.slice(0,k+1).map((b,i)=>`<li${i===7?' class="gap"':''}><button data-i="${i}"${i===k?' aria-current="step"':''}>${i<7?`<b>${i+1}</b>`:''}${b[0]}</button></li>`).join('');
+ $('prev').disabled=!k;$('next').disabled=k>=B.length-1;
+}
+const hop=d=>{const n=(S.b||0)+d;if(n>=0&&n<B.length){S.b=n;ben()}};
+$('blist').onclick=e=>{const b=e.target.closest('button');if(b){S.b=+b.dataset.i;ben()}};
+
 /* ---- workflow screens ---- */
 let G={},timer;
 const flow=()=>F[S.v],steps=()=>Object.values(flow().s)[S.sc];
@@ -429,21 +473,23 @@ const stop=()=>{clearInterval(timer);timer=0};
 const go=d=>{const n=S.k+d;if(n<0||n>=steps().length)return;S.k=n;paint(d>0)};
 function play(){stop();if(S.k>=steps().length-1)S.k=0;timer=setInterval(()=>{if(S.k>=steps().length-2)stop();go(1)},2200);paint()}
 $('play').onclick=()=>{if(timer){stop();paint()}else play()};
-$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};
+const turn=d=>{if(S.v==='benefits')return hop(d);stop();go(d)};
+$('next').onclick=()=>turn(1);$('prev').onclick=()=>turn(-1);
 const pills=()=>$('scen').innerHTML=Object.keys(flow().s).map((s,i)=>`<button aria-pressed="${i===S.sc}" data-i="${i}">${s}</button>`).join('');
 $('scen').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.sc=+i;S.k=0;pills();play();$('scen').children[i].focus()};
-addEventListener('keydown',e=>{if(!flow()||/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();go(e.key==='ArrowRight'?1:-1)}});
+addEventListener('keydown',e=>{if(!flow()&&S.v!=='benefits'||/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;const d={ArrowRight:1,PageDown:1,ArrowLeft:-1,PageUp:-1}[e.key];if(d){e.preventDefault();turn(d)}});
 
 function show(){
- $('nav').innerHTML=NAV.map(([id,l,a],i)=>(a?(i===4?'<span>Add-ons</span>':''):i?'<i></i>':'')+`<a href="#${id}"${a?' class="add"':''}${id===(S.v==='test-call'?'setup':S.v)?' aria-current="page"':''}>${l}</a>`).join('');
+ $('nav').innerHTML=NAV.map(([id,l,a],i)=>(a?(i===4?'<span>Add-ons</span>':''):i?'<i></i>':'')+`<a href="#${id}"${a?` class="${a===2?'solo':'add'}"`:''}${id===(S.v==='test-call'?'setup':S.v)?' aria-current="page"':''}>${l}</a>`).join('');
  const c=$('nav').querySelector('[aria-current]');$('nav').scrollLeft=c.offsetLeft-$('nav').offsetLeft-60;
- const f=flow();const tc=S.v==='test-call';endCall('Ready');$('v-test').hidden=!tc;$('v-setup').hidden=!!f||tc;$('v-flow').hidden=$('ctl').hidden=!f;
+ const f=flow();const tc=S.v==='test-call';endCall('Ready');$('v-test').hidden=!tc;const bn=S.v==='benefits';$('v-setup').hidden=!!f||tc||bn;$('v-flow').hidden=!f;$('v-ben').hidden=!bn;document.querySelector('footer').hidden=bn;$('ctl').hidden=!f&&!bn;$('ctl').classList.toggle('two',bn);
  if(tc){test();return}
+ if(bn){ben();return}
  if(!f){form();setup();return}
  $('title').textContent=f.t;$('who').innerHTML=`Ava<small>${esc(S.f.biz)}</small>`;$('owner').textContent=f.who[0]==='Mike'?'Mike, the contractor':'Dana, homeowner in '+S.f.loc;
  pills();draw();
 }
-function route(){const h=location.hash.slice(1),v=h==='test-call'||NAV.some(n=>n[0]===h)?h:'setup';stop();if(v!==S.v){S.v=v;S.sc=0;S.k=0;scrollTo(0,0)}show()}
+function route(){const h=location.hash.slice(1),v=h==='test-call'||NAV.some(n=>n[0]===h)?h:'setup';stop();if(v!==S.v){S.v=v;S.sc=0;S.k=0;S.b=0;scrollTo(0,0)}show()}
 $('tries').innerHTML=TRY.map((t,i)=>`<li><b>${i+1}</b>${t}</li>`).join('');
 addEventListener('hashchange',route);
 const ro=new ResizeObserver(()=>{if(flow())draw()});ro.observe($('wrap'));
