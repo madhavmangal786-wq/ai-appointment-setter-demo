@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI appointment setter</title>
+<meta name="description" content="How an AI appointment setter calls, texts, follows up and books visits for construction companies.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%23ffd21f'/%3E%3Cpath d='M6 12.5 10.5 17 18 7.5' fill='none' stroke='%2317181a' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#18191b);--ink:light-dark(#17181a,#f1f0ec);--mid:light-dark(#5d6066,#a9acb2);--line:light-dark(#cfd1d4,#44474c);--soft:light-dark(#f3f3f1,#222427);--yel:#ffd21f;--on:#17181a;--call:light-dark(#d9430f,#ff7d4d);--text:light-dark(#1c5bd0,#7eabff);--ok:light-dark(#1b7f45,#5fce8d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,button,.b,.node,.stage{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif}
+button,input,select{font-size:16px;color:inherit}
+button,.b{cursor:pointer;min-height:44px;border-radius:6px;font-weight:600;border:1.5px solid var(--ink);background:transparent;padding:8px 14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
+button.main,.b.main{background:var(--ink);color:var(--bg)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.scroll{overflow-x:auto}
+header{background:var(--yel);color:var(--on)}
+header>div,main{max-width:1320px;margin:auto;padding-inline:max(16px,2.4vw)}
+header>div{display:flex;align-items:center;gap:26px;padding-block:10px}
+header b{font:700 19px/1.05 "Barlow Semi Condensed",Barlow,sans-serif;flex:none;width:6.4em}
+nav{display:flex;align-items:center;padding:4px}
+nav a{flex:none;font:600 16px "Barlow Semi Condensed",Barlow,sans-serif;color:var(--on);text-decoration:none;padding:10px 14px;border:1.5px solid var(--on);border-radius:6px;min-height:44px}
+nav a[aria-current]{background:var(--on);color:#fff}
+nav i{flex:none;width:18px;height:1.5px;background:var(--on)}
+nav span{flex:none;margin:0 10px 0 28px;font-weight:500;font-size:15px}
+nav a.add{border-style:dashed;margin-right:8px}
+main{padding-block:20px 48px}
+h1{font-size:clamp(30px,3.4vw,42px);line-height:1.05;margin:0;font-weight:700}
+.top{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-bottom:16px}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{border-color:var(--line)}
+.pills button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:var(--on)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px}
+.board{display:grid;grid-template-columns:repeat(6,minmax(112px,1fr));border:1.5px solid var(--line);border-radius:8px;overflow:hidden;min-width:700px}
+.stage{padding:8px 10px 10px;border-left:1.5px solid var(--line);font-weight:600;font-size:15px;color:var(--mid);min-height:86px}
+.stage:first-child{border:0}.stage.on{color:var(--ink);background:var(--soft)}
+.lead{margin-top:6px;background:var(--yel);color:var(--on);border-radius:5px;padding:5px 8px;font:600 14px/1.25 Barlow,sans-serif}
+.lead small{display:block;font-weight:500;font-size:13px}
+.canvas{position:relative;margin-top:14px;background:radial-gradient(var(--line) 1px,transparent 1.2px) 0 0/22px 22px;border-radius:8px}
+.canvas>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.canvas>svg path{fill:none;stroke:var(--mid);stroke-width:1.5;opacity:.7}
+.canvas>svg path.hot{stroke:var(--ink);stroke-width:3.5;opacity:1}
+.canvas text{font:600 14px "Barlow Semi Condensed",Barlow,sans-serif;fill:var(--ink);stroke:var(--bg);stroke-width:5;paint-order:stroke}
+.node{position:absolute;transform:translate(-50%,-50%);background:var(--bg);border:1.5px solid var(--mid);border-radius:8px;padding:8px 9px;font-weight:600;font-size:15px;line-height:1.12;display:flex;flex-direction:column;justify-content:space-between;gap:4px;transition:background .25s,border-color .25s}
+.node.wide{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:4px 10px}
+.node.call .i{color:var(--call)}.node.text .i{color:var(--text)}.node.done .i{color:var(--ok)}
+.node.ask{border-radius:22px;text-align:center;align-items:center}
+.node.stg{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.node.seen{border-color:var(--ink);border-width:2.5px}
+.node.now{background:var(--yel);color:var(--on);border-color:var(--on);border-width:2.5px}.node.now .i{color:var(--on)}
+.tok{position:absolute;width:16px;height:16px;margin:-8px;border-radius:50%;background:var(--yel);border:3px solid var(--ink);pointer-events:none;opacity:0}
+.ctl{display:flex;align-items:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.ctl p{margin:0 0 0 10px;font-size:19px;font-weight:600;flex:1 1 260px;line-height:1.25}
+.phone{border:9px solid light-dark(#17181a,#3a3d42);border-radius:34px;height:clamp(460px,calc(100vh - 190px),600px);display:flex;flex-direction:column;overflow:hidden;background:var(--bg);position:sticky;top:12px}
+.phone h2{margin:0;padding:12px 16px 10px;font-size:18px;border-bottom:1.5px solid var(--line);line-height:1.15}
+.phone h2 small{display:block;font:500 14px Barlow,sans-serif;color:var(--mid)}
+#chat{flex:1;overflow-y:auto;padding:4px 12px 16px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.32}
+.ch{display:flex;align-items:center;gap:6px;margin-top:12px;font-weight:600;font-size:14px}
+.ch.call{color:var(--call)}.ch.text{color:var(--text)}.ch .i{width:15px;height:15px}
+.a,.l{max-width:86%;padding:7px 11px;border-radius:14px;overflow-wrap:anywhere}
+.a{background:light-dark(#ececea,#303338);align-self:flex-start;border-bottom-left-radius:4px}
+.l{background:light-dark(#17181a,#e9e8e4);color:light-dark(#fff,#17181a);align-self:flex-end;border-bottom-right-radius:4px}
+.s{align-self:center;color:var(--mid);font-size:14px;font-weight:500;text-align:center}
+.cad{margin-top:26px}.cad h2,.setup h2{font-size:21px;margin:0 0 10px;line-height:1.1}
+.cad ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:6px;min-width:680px}
+.cad li{border:1.5px solid var(--line);border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.25}
+.cad li b{display:block;font:700 22px/1.1 "Barlow Semi Condensed",Barlow,sans-serif}
+.cad li.on{background:var(--yel);border-color:var(--yel);color:var(--on)}
+.setup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px;align-items:start}
+form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}
+label{font-weight:600;font-size:15px;display:block}
+input,select{display:block;width:100%;height:44px;margin-top:4px;padding:0 11px;border:1.5px solid var(--line);border-radius:6px;background:var(--bg);font-family:inherit}
+.full{grid-column:1/-1}
+.fix{list-style:none;margin:4px 0 0;padding:0;border:1.5px solid var(--line);border-radius:6px;background:var(--soft)}
+.fix li{padding:8px 11px;border-top:1.5px solid var(--line);font-size:15px}.fix li:first-child{border:0}
+form .main{grid-column:1/-1;min-height:50px;font-size:18px}
+.chain{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:18px}
+.chain li{position:relative;border:1.5px solid var(--mid);border-radius:8px;padding:9px;font:600 15px/1.12 "Barlow Semi Condensed",Barlow,sans-serif;min-height:76px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;transition:background .25s;background:var(--bg)}
+.chain li+li::before{content:"";position:absolute;right:100%;top:50%;width:18px;height:1.5px;margin-right:1.5px;background:var(--mid)}
+.chain li.on{background:var(--yel);color:var(--on);border-color:var(--yel)}
+.agent{border:2.5px dashed var(--line);border-radius:10px;overflow:hidden}
+.agent.live{border:2.5px solid var(--ink)}
+.agent>div{padding:12px 16px;border-top:1.5px solid var(--line)}
+.agent>div:first-child{border:0;display:flex;justify-content:space-between;align-items:center;gap:12px;font:700 21px/1.15 "Barlow Semi Condensed",Barlow,sans-serif}
+.agent.live>div:first-child{background:var(--ink);color:var(--bg)}
+.agent em{font:600 15px Barlow,sans-serif;flex:none}
+.agent.live em{color:var(--on);background:var(--yel);padding:3px 9px;border-radius:4px}
+.agent h3{margin:0 0 4px;font-size:16px;color:var(--mid);font-weight:600}
+.agent ul{margin:0;padding-left:18px}.agent p{margin:0}
+.go{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+footer{margin-top:28px;color:var(--mid);font-size:14px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.work{grid-template-columns:minmax(0,1fr) 280px;gap:16px}.setup{gap:24px}}
+@media(max-width:860px){.work,.setup{grid-template-columns:minmax(0,1fr)}.phone{position:static;height:460px;width:100%;max-width:360px;margin:auto}header>div{gap:14px}}
+@media(max-width:560px){header>div{display:block}header b{width:auto;display:block;margin-bottom:6px}.chain{grid-template-columns:minmax(0,1fr);gap:12px}.chain li{min-height:0;flex-direction:row;justify-content:flex-start;align-items:center}.chain li+li::before{display:none}.ctl p{margin:4px 0 0;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><div><b>AI appointment setter</b><nav class="scroll" aria-label="Workflows" id="nav"></nav></div></header>
+<main>
+<section id="v-setup">
+  <div class="top"><h1>Client onboarding</h1><div class="pills" id="trades"></div></div>
+  <div class="setup">
+    <form id="form">
+      <label>Business name<input id="f-biz" autocomplete="off"></label>
+      <label>Industry<input id="f-ind" autocomplete="off"></label>
+      <label>Location name<input id="f-loc" autocomplete="off"></label>
+      <label>ZIP code<input id="f-zip" inputmode="numeric" autocomplete="off"></label>
+      <div class="full"><label>Always asked</label>
+        <ul class="fix"><li>Are you the homeowner at this property?</li><li>Are you looking to start this project within the next 3 months?</li><li>Do you have a budget set aside for this project?</li></ul></div>
+      <label class="full">Service area check<select id="f-area"><option>What ZIP code is the property located in?</option><option>Is the property within your service area?</option></select></label>
+      <label class="full">Minimum budget<select id="f-min"><option>$5,000</option><option>$10,000</option><option>$15,000</option><option>$20,000</option><option>More than $20,000</option></select></label>
+      <label class="full">Your own question<input id="f-own" autocomplete="off"></label>
+      <button class="main" id="build">Create the agent</button>
+    </form>
+    <div>
+      <ol class="chain" id="chain"></ol>
+      <div class="agent" id="agent" aria-live="polite"></div>
+      <div class="go"><a class="b" href="https://multi-indus-agent.lovable.app/" target="_blank" rel="noopener">Take a live test call</a><a class="b main" href="#new-lead">Next: new lead</a></div>
+    </div>
+  </div>
+</section>
+<section id="v-flow" hidden>
+  <div class="top"><h1 id="title"></h1><div class="pills" id="scen"></div></div>
+  <div class="work">
+    <div>
+      <div class="scroll"><div class="board" id="board"></div></div>
+      <div class="scroll" id="wrap"><div class="canvas" id="canvas"></div></div>
+      <div class="ctl"><button id="prev">Back</button><button id="play" class="main">Play</button><button id="next">Next</button><p id="cap" aria-live="polite"></p><a class="b main" id="onward" hidden></a></div>
+      <div class="cad" id="cad"><h2>Up to 7 follow-ups, at different times of day</h2><div class="scroll"><ol id="tries"></ol></div></div>
+    </div>
+    <div><div class="phone"><h2 id="who"></h2><div id="chat" tabindex="0" aria-label="Example conversation"></div></div></div>
+  </div>
+</section>
+<footer>Names, times and conversations are examples. Follow-up timing is set per client.</footer>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const P={call:'<path d="M5 3h4l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 5a2 2 0 0 1 2-2z"/>',text:'<path d="M4 4h16v12H10l-5 4v-4H4z"/>',ask:'<path d="M8.5 9a3.5 3.5 0 1 1 5 3.2c-1 .5-1.5 1-1.5 2.3M12 18.5v.1"/>',stg:'<path d="M4 4h4v16H4zM10 4h4v11h-4zM16 4h4v7h-4z"/>',sys:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',done:'<path d="M4 12.5 9.5 18 20 6.5"/>',end:'<path d="M6 6l12 12M18 6 6 18"/>',form:'<path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h3"/>',bot:'<path d="M5 8h14v11H5zM12 8V4M9 13v.1M15 13v.1"/>'};
+const ico=t=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[t]}</svg>`;
+
+/* ---- client types: each one changes the agent and every conversation ---- */
+const T={
+ Windows:{biz:'Northgate Windows',ind:'Window replacement',own:'How many windows are you replacing?',ans:'Eleven, whole house.',min:1,thing:'new windows'},
+ Roofing:{biz:'Ridgeway Roofing',ind:'Roofing',own:'Is the roof leaking now, or is this a planned replacement?',ans:'Small leak over the garage.',min:2,thing:'a new roof'},
+ Kitchens:{biz:'Oak & Main Kitchens',ind:'Kitchen remodeling',own:'Full remodel, or just cabinets and counters?',ans:'Full remodel.',min:3,thing:'a kitchen remodel'}};
+let S={v:'setup',trade:'Windows',f:{},live:0,sc:0,k:0};
+const load=t=>{S.trade=t;const x=T[t];S.f={biz:x.biz,ind:x.ind,loc:'Philadelphia',zip:'19103',area:0,min:x.min,own:x.own}};
+load('Windows');
+const MIN=['$5,000','$10,000','$15,000','$20,000','more than $20,000'],AREA=['What ZIP code is the property located in?','Is the property within our service area?'];
+const HAVE=['About $7,000.','About $14,000.','Around $18,000.','Around $25,000.','Up to $35,000.'],LOW=['Maybe $1,000.','Maybe $2,000.','Maybe $3,000.','Maybe $5,000.','Maybe $8,000.'];
+const fill=s=>s.replace(/\{(\w+)\}/g,(_,k)=>({...T[S.trade],...S.f,have:HAVE[S.f.min],low:LOW[S.f.min],ans:S.f.own===T[S.trade].own?T[S.trade].ans:'',thing:S.f.ind===T[S.trade].ind?T[S.trade].thing:S.f.ind.toLowerCase(),min:MIN[S.f.min],area:AREA[S.f.area],aans:S.f.area?'Yes, I’m in '+S.f.loc+'.':S.f.zip+'.'}[k]??''));
+
+/* ---- shared bits of conversation ---- */
+const HI='a:Hi Dana, this is Ava, the AI assistant at {biz}. You just asked about {thing}. Got a minute?';
+const Q12='a:Are you the homeowner at this property?|l:Yes.|a:Are you looking to start within the next 3 months?|l:Yes, next month.';
+const QALL=Q12+'|a:Do you have a budget set aside?|l:{have}|a:{area}|l:{aans}|a:{own}|l:{ans}';
+const BOOK='a:Great fit. Thursday 10 am or Friday 2 pm?|l:Thursday 10.|a:Booked. See you Thursday at 10.';
+const MISS='a:Hi Dana, Ava from {biz}. Just tried calling about {thing}. When is a good time?';
+const STG=['New lead','Follow-up','Appointment booked','Rebook','Meeting done','Closed'];
+
+/* nodes: id:[col,row,type,label]   edges: [from,to,route,label]   steps: [node,stage,caption,time,talk,follow-up number] */
+const F={
+'new-lead':{t:'New lead',who:['Dana Miller','Homeowner, {loc}'],rows:2,rh:146,
+ n:{in:[0,0,'stg','Meta, Google or SEO lead'],call:[1,0,'call','AI calls right away'],up:[2,0,'ask','Picks up?'],q:[3,0,'call','Asks the questions'],fit:[4,0,'ask','Good fit?'],bk:[5,0,'done','Books a time'],tx:[2,1,'text','Sends a text'],fu:[1,1,'stg','Up to 7 follow-ups'],cl:[0,1,'end','Closed'],no:[4,1,'end','Ends politely'],lt:[5,1,'sys','Checks back later']},
+ e:[['in','call'],['call','up'],['up','q','','yes'],['q','fit'],['fit','bk','','yes'],['up','tx','v','no'],['q','tx','vh','goes silent'],['tx','fu'],['fu','call','v','calls again'],['fu','cl','','after 7'],['fit','no','v','no'],['fit','lt','el','later']],
+ s:{
+ 'Picks up':[['in',0,'Dana fills in a Meta ad form.','Tue 2:14 pm','s:New lead from Meta ads'],['call',0,'The phone rings while Dana is still looking at the ad.','Tue 2:14 pm',HI+'|l:Sure.'],['up',0,'Dana picks up.'],['q',0,'The agent asks this client’s own questions.','',QALL],['fit',0,'Homeowner, ready, budget is there.'],['bk',2,'The visit goes in the calendar.','',BOOK]],
+ 'No answer':[['in',0,'A lead comes in from Google.','Tue 2:14 pm','s:New lead from Google Ads'],['call',0,'The agent calls right away.','Tue 2:14 pm','s:Ringing'],['up',0,'No answer.','','s:No answer'],['tx',0,'A text goes out straight after.','Tue 2:15 pm',MISS],['fu',1,'The lead moves to Follow-up 1.','','s:Moved to Follow-up 1',1],['call',1,'Two hours later, it calls again.','Tue 4:15 pm','a:Hi Dana, Ava, the AI assistant at {biz}, about {thing}. Is now better?|l:Yes, go ahead.',1],['up',1,'This time Dana picks up.','','',1],['q',1,'Same questions, no steps skipped.','',QALL,1],['fit',1,'Good fit.','','',1],['bk',2,'Booked on the first follow-up.','',BOOK]],
+ 'Goes silent':[['in',0,'A lead comes in from the website.','Tue 2:14 pm','s:New lead from the website'],['call',0,'The agent calls right away.','Tue 2:14 pm',HI+'|l:Yeah, okay.'],['up',0,'Dana picks up.'],['q',0,'Halfway through, the line goes quiet.','','a:Are you the homeowner at this property?|l:Yes.|a:Are you looking to start within the next 3 months?|s:No reply, call ends'],['tx',0,'A text picks up where the call stopped.','Tue 2:17 pm','a:Hi Dana, looks like we got cut off. When is a good time to finish?'],['fu',1,'The lead moves to Follow-up 1.','','s:Moved to Follow-up 1',1],['call',1,'It calls back and continues from question two.','Tue 4:17 pm','a:Hi Dana, Ava again from {biz}. We were on your start date. Within 3 months?|l:Yes, next month.',1]],
+ 'Not a fit':[['in',0,'A lead comes in from Meta.','Tue 2:14 pm','s:New lead from Meta ads'],['call',0,'The agent calls right away.','Tue 2:14 pm',HI+'|l:Sure.'],['up',0,'Dana picks up.'],['q',0,'The budget is far below this client’s minimum.','',Q12+'|a:Do you have a budget set aside?|l:{low}'],['fit',0,'Minimum for this client: {min}.'],['no',5,'No wasted visit for the contractor.','','a:Thanks for being upfront. Our projects start higher than that, so we may not be the right fit. Good luck with it.']],
+ 'Starting later':[['in',0,'A lead comes in from Google.','Tue 2:14 pm','s:New lead from Google Ads'],['call',0,'The agent calls right away.','Tue 2:14 pm',HI+'|l:Sure.'],['up',0,'Dana picks up.'],['q',0,'Dana is planning for next year.','','a:Are you the homeowner at this property?|l:Yes.|a:Are you looking to start within the next 3 months?|l:No, more like six months.'],['fit',0,'Right person, wrong time.'],['lt',5,'The agent sets a date to call back.','','a:No problem. I’ll check in closer to the time.|s:Call set for 5 months from now']],
+ 'Not interested':[['in',0,'A lead comes in from Meta.','Tue 2:14 pm','s:New lead from Meta ads'],['call',0,'The agent calls right away.','Tue 2:14 pm',HI],['up',0,'Dana picks up.'],['q',0,'Dana has changed their mind.','','l:I’m not interested anymore.'],['fit',0,'A clear no.'],['no',5,'No more calls or texts.','','a:Understood. I’ll take you off the list. Have a good day.|s:All follow-ups stopped']],
+ 'Never answers':[['in',0,'A lead comes in from Google.','Tue 2:14 pm','s:New lead from Google Ads'],['call',0,'The agent calls right away.','Tue 2:14 pm','s:Ringing'],['up',0,'No answer.','','s:No answer'],['tx',0,'A text goes out.','Tue 2:15 pm',MISS],['fu',1,'Follow-up 1, two hours later.','','s:Follow-up 1: no answer',1],['fu',1,'Follow-up 2, the next morning.','','s:Follow-up 2: no answer',2],['fu',1,'Follow-up 4, a different time of day.','','s:Follow-up 4: no answer',4],['fu',1,'Follow-up 7, the last try.','Day 14, noon','s:Follow-up 7: no answer',7],['cl',5,'Closed after seven follow-ups.','','s:Moved to Closed']]}},
+'booked':{t:'Appointment booked',who:['Dana Miller','Homeowner, {loc}'],rows:2,rh:176,
+ n:{bk:[0,0,'stg','Appointment booked'],cf:[1,0,'text','Confirms by text'],rm:[2,0,'text','Reminds the day before'],cl:[3,0,'call','Calls that morning'],met:[4,0,'ask','Did they meet?'],dn:[5,0,'done','Contractor takes over'],mv:[3,1,'call','Offers a new time'],rb:[4,1,'stg','Rebook starts']},
+ e:[['bk','cf'],['cf','rm'],['rm','cl'],['cl','met','','good'],['met','dn','','yes'],['met','rb','v','no'],['cl','mv','v','can’t make it'],['mv','cf','hv','new time'],['mv','rb','','no']],
+ s:{
+ 'Shows up':[['bk',2,'The lead lands in Appointment booked.','Tue 2:20 pm','s:Thu 10 am added to calendar'],['cf',2,'Confirmation goes out right away.','Tue 2:20 pm','a:You’re booked with {biz}, Thursday 10 am.'],['rm',2,'Reminder the day before.','Wed 10:00 am','a:Reminder: {biz} is visiting tomorrow at 10 am.'],['cl',2,'A quick call that morning.','Thu 8:30 am','a:Hi Dana, Ava from {biz}. Still good for 10?|l:Yes, I’ll be home.'],['met',2,'The visit happens.'],['dn',4,'Our job is done. No more messages.','','s:Moved to Meeting done']],
+ 'Needs a new time':[['bk',2,'The lead lands in Appointment booked.','Tue 2:20 pm','s:Thu 10 am added to calendar'],['cf',2,'Confirmation goes out.','Tue 2:20 pm','a:You’re booked with {biz}, Thursday 10 am.'],['rm',2,'Reminder the day before.','Wed 10:00 am','a:Reminder: {biz} is visiting tomorrow at 10 am.'],['cl',2,'A quick call that morning.','Thu 8:30 am','a:Hi Dana, still good for 10?|l:I’m stuck at work today.'],['mv',2,'The agent checks the calendar and moves it.','','a:No problem. Saturday 9 am or Monday 4 pm?|l:Saturday works.'],['cf',2,'New time, new confirmation, reminders start over.','Thu 8:32 am','a:Moved. {biz} will see you Saturday at 9 am.']],
+ 'Cancels':[['bk',2,'The lead lands in Appointment booked.','Tue 2:20 pm','s:Thu 10 am added to calendar'],['cf',2,'Confirmation goes out.','Tue 2:20 pm','a:You’re booked with {biz}, Thursday 10 am.'],['rm',2,'Reminder the day before.','Wed 10:00 am','a:Reminder: {biz} is visiting tomorrow at 10 am.'],['cl',2,'A quick call that morning.','Thu 8:30 am','a:Hi Dana, still good for 10?|l:I need to cancel.'],['mv',2,'It offers another time first.','','a:Want to pick another day?|l:Not right now.'],['rb',3,'The slot is freed. Rebook takes it from here.','','s:Moved to Rebook']],
+ 'Doesn’t show':[['bk',2,'The lead lands in Appointment booked.','Tue 2:20 pm','s:Thu 10 am added to calendar'],['cf',2,'Confirmation goes out.','Tue 2:20 pm','a:You’re booked with {biz}, Thursday 10 am.'],['rm',2,'Reminder the day before.','Wed 10:00 am','a:Reminder: {biz} is visiting tomorrow at 10 am.'],['cl',2,'A quick call that morning.','Thu 8:30 am','a:Hi Dana, still good for 10?|l:Yep.'],['met',2,'Nobody home at 10.','Thu 10:15 am','s:Marked as no-show'],['rb',3,'Rebook starts by itself.','','s:Moved to Rebook']]}},
+'rebook':{t:'Rebook',who:['Dana Miller','Homeowner, {loc}'],rows:2,rh:176,
+ n:{rb:[0,0,'stg','Missed or cancelled'],cl:[1,0,'call','Calls to rebook'],up:[2,0,'ask','Picks up?'],of:[3,0,'call','Offers two times'],ok:[4,0,'ask','Takes one?'],bk:[5,0,'done','Back to booked'],tx:[2,1,'text','Sends a text'],wt:[1,1,'sys','Waits, tries again'],no:[4,1,'end','Closed'],en:[0,1,'end','Closed']},
+ e:[['rb','cl'],['cl','up'],['up','of','','yes'],['of','ok'],['ok','bk','','yes'],['up','tx','v','no'],['tx','wt'],['wt','cl','v','calls again'],['wt','en','','after 7'],['ok','no','v','no']],
+ s:{
+ 'Rebooks':[['rb',3,'Dana missed Thursday’s visit.','Thu 11:00 am','s:No-show, Thu 10 am'],['cl',3,'The agent calls the same day.','Thu 11:00 am','a:Hi Dana, Ava from {biz}. Sorry we missed you today.|l:Totally forgot, sorry.'],['up',3,'Dana picks up.'],['of',3,'Two open times from the calendar.','','a:It happens. Saturday 9 am or Monday 4 pm?|l:Saturday.'],['ok',3,'Dana takes Saturday.'],['bk',2,'Back in Appointment booked. Reminders start again.','','a:Booked, Saturday at 9 am.|s:Moved to Appointment booked']],
+ 'No answer':[['rb',3,'Dana missed Thursday’s visit.','Thu 11:00 am','s:No-show, Thu 10 am'],['cl',3,'The agent calls the same day.','Thu 11:00 am','s:Ringing'],['up',3,'No answer.','','s:No answer'],['tx',3,'A text goes out.','Thu 11:01 am','a:Hi Dana, sorry we missed you today. Want a new time for the visit?'],['wt',3,'It waits for a better time of day.'],['cl',3,'It calls again that evening.','Thu 6:00 pm','a:Hi Dana, Ava from {biz}. Shall we find you a new time?|l:Yes please.'],['up',3,'Dana picks up.'],['of',3,'Two open times from the calendar.','','a:Saturday 9 am or Monday 4 pm?|l:Monday.'],['ok',3,'Dana takes Monday.'],['bk',2,'Back in Appointment booked.','','a:Booked, Monday at 4 pm.|s:Moved to Appointment booked']],
+ 'Changed their mind':[['rb',3,'Dana cancelled Thursday’s visit.','Thu 11:00 am','s:Cancelled, Thu 10 am'],['cl',3,'The agent calls the same day.','Thu 11:00 am','a:Hi Dana, Ava from {biz}. Want to find a new time?'],['up',3,'Dana picks up.'],['of',3,'It offers two times.','','a:Saturday 9 am or Monday 4 pm?|l:We went with someone else.'],['ok',3,'A clear no.'],['no',5,'Closed, with the reason saved.','','a:Thanks for telling me. All the best with it.|s:Reason saved: chose another company']]}},
+'call-text':{t:'Add-on: call and text, one conversation',who:['Dana Miller','Homeowner, {loc}'],rows:2,rh:176,
+ n:{tx:[0,0,'text','Lead texts back'],cl:[0,1,'call','Lead is on a call'],rd:[1,.5,'bot','AI reads what they want'],how:[2,.5,'ask','Call or text?'],bt:[3,0,'text','Carries on by text'],bc:[3,1,'call','Calls at that time'],lf:[4,.5,'bot','Asks only what’s left'],bk:[5,.5,'done','Books a time']},
+ e:[['tx','rd','el'],['cl','rd','el'],['rd','how'],['how','bt','el'],['how','bc','el'],['bt','lf','el'],['bc','lf','el'],['lf','bk']],
+ s:{
+ '“Call me at 5”':[['tx',1,'Dana missed the call, then texts back.','Tue 2:31 pm','a:Just tried calling about {thing}. When is a good time?|l:hey call me at 5',1],['rd',1,'The agent understands the time.','','s:Call set for 5:00 pm today',1],['how',1,'Dana wants a call.','','',1],['bc',1,'At 5:00 the phone rings.','Tue 5:00 pm','a:Hi Dana, Ava, the AI assistant at {biz}. You said 5 was good.|l:Right on time.',1],['lf',1,'It asks the questions.','',QALL,1],['bk',2,'A text turned into a booked visit.','',BOOK]],
+ '“Just text me”':[['cl',0,'Dana picks up but can’t talk.','Tue 2:14 pm',HI+'|l:I’m at work. Can you just text me?'],['rd',0,'The agent ends the call.','','a:Of course, texting you now.'],['how',0,'Dana wants text.'],['bt',0,'The text arrives as the call ends.','Tue 2:15 pm','a:Hi Dana, Ava from {biz}. Are you the homeowner at this property?|l:yes'],['lf',0,'The same questions, by text.','','a:Starting within 3 months?|l:next month|a:Do you have a budget set aside?|l:{have}|a:{own}|l:{ans}'],['bk',2,'Booked entirely by text.','','a:Thursday 10 am or Friday 2 pm?|l:thurs|a:Booked, Thursday at 10 am.']],
+ '“Call me tomorrow”':[['cl',0,'Dana picks up at a bad time.','Tue 2:14 pm',HI+'|l:I own the place, yes, but I’m driving. Call me tomorrow at 9?'],['rd',0,'The agent sets the call.','','a:Will do. Tomorrow at 9.|s:Call set for Wed 9:00 am'],['how',0,'Dana wants a call.'],['bc',0,'It calls at 9:00.','Wed 9:00 am','a:Morning Dana, Ava from {biz}, as promised.|l:Hi, yes.'],['lf',0,'It already knows Dana owns the home, so it skips that.','','a:Looking to start within 3 months?|l:Yes.|a:Do you have a budget set aside?|l:{have}|a:{own}|l:{ans}'],['bk',2,'Booked on the call back.','',BOOK]]}},
+'check-in':{t:'Add-on: contractor check-in',who:['Mike','{biz}'],rows:5,rh:62,
+ n:{ap:[0,2,'sys','Visit time passes'],tx:[1,2,'text','Texts the contractor'],cl:[1,4,'call','Silent? Calls',1],wh:[2,2,'ask','What happened?'],a:[3.25,0,'done','They met',2],b:[3.25,1,'end','No-show',2],c:[3.25,2,'end','Cancelled',2],d:[3.25,3,'sys','Move it',2],f:[3.25,4,'end','Not qualified',2],A:[4.8,0,'stg','Meeting done',2],B:[4.8,1.5,'stg','Rebook starts',2],D:[4.8,3,'text','Homeowner gets new time',2],G:[4.8,4,'bot','Questions get sharper',2]},
+ e:[['ap','tx'],['tx','wh'],['tx','cl','v',''],['cl','wh','hv'],['wh','a','el'],['wh','b','el'],['wh','c','el'],['wh','d','el'],['wh','f','el'],['a','A'],['b','B','el'],['c','B','el'],['d','D'],['f','G']],
+ s:{
+ 'They met':[['ap',2,'Dana’s 10 am visit is over.','Thu 11:30 am','s:Visit with Dana, Thu 10 am'],['tx',2,'One short text to the contractor.','Thu 11:30 am','a:Hi Mike, how did the 10 am with Dana go?'],['wh',2,'Mike answers in his own words.','','l:Good one, sending a quote tonight'],['a',2,'They met.'],['A',4,'The pipeline updates itself.','','a:Great, marked as done.|s:Saved in GoHighLevel']],
+ 'No-show':[['ap',2,'Dana’s 10 am visit is over.','Thu 11:30 am','s:Visit with Dana, Thu 10 am'],['tx',2,'One short text to the contractor.','Thu 11:30 am','a:Hi Mike, how did the 10 am with Dana go?'],['wh',2,'Mike answers.','','l:nobody home'],['b',2,'No-show.'],['B',3,'Rebook starts right away.','','a:Sorry about that. I’m calling Dana now for a new time.|s:Moved to Rebook']],
+ 'Cancelled':[['ap',2,'Dana’s 10 am visit is over.','Thu 11:30 am','s:Visit with Dana, Thu 10 am'],['tx',2,'One short text to the contractor.','Thu 11:30 am','a:Hi Mike, how did the 10 am with Dana go?'],['wh',2,'Dana had called Mike directly.','','l:She called me and cancelled'],['c',2,'Cancelled, and now the system knows.'],['B',3,'Rebook starts.','','a:Thanks, I’ll try to get a new time.|s:Moved to Rebook']],
+ 'Contractor needs to move it':[['ap',2,'It works before the visit too.','Thu 7:40 am','s:Visit with Dana, Thu 10 am'],['tx',2,'Mike texts first.','Thu 7:40 am','l:Running behind. Can we move Dana to Saturday?'],['wh',2,'The agent checks the calendar.','','a:Saturday 9 am is open. Shall I ask Dana?|l:yes'],['d',2,'Move it.'],['D',2,'Dana agrees and both get the new time.','Thu 7:52 am','a:Done. Dana is confirmed for Saturday 9 am.']],
+ 'Not qualified':[['ap',2,'Dana’s 10 am visit is over.','Thu 11:30 am','s:Visit with Dana, Thu 10 am'],['tx',2,'One short text to the contractor.','Thu 11:30 am','a:Hi Mike, how did the 10 am with Dana go?'],['wh',2,'Mike says what went wrong.','','l:Not for us, it’s a rental and the landlord decides'],['f',2,'Not qualified, with a reason.'],['G',5,'The reason helps improve the questions for the next lead.','','a:Got it. I’ve saved the reason so we can tighten the homeowner question.|s:Reason saved in GoHighLevel']],
+ 'No reply':[['ap',2,'Dana’s 10 am visit is over.','Thu 11:30 am','s:Visit with Dana, Thu 10 am'],['tx',2,'One short text to the contractor.','Thu 11:30 am','a:Hi Mike, how did the 10 am with Dana go?'],['cl',2,'No reply, so it calls.','Thu 1:30 pm','a:Hi Mike, Ava here. Did the visit with Dana happen?|l:Yeah, all good. We measured up.'],['wh',2,'Mike answers on the call.'],['a',2,'They met.'],['A',4,'The pipeline updates itself.','','s:Saved in GoHighLevel']]}}
+};
+// the contractor's words must not assume anything about Dana
+F['check-in'].s['Cancelled'][2][4]='l:Dana called me and cancelled';
+F['check-in'].s['They met'][2][2]='Mike answers in plain words.';
+const NAV=[['setup','Onboarding'],['new-lead','New lead'],['booked','Appointment booked'],['rebook','Rebook'],['call-text','Call + text',1],['check-in','Contractor check-in',1]];
+const TRY=['2 hours later','Next morning','Day 2, evening','Day 4, midday','Day 6, morning','Day 9, evening','Day 14, midday'];
+const CH=[['form','Form sent'],['bot','Answers read'],['done','Agent built'],['call','Client tests it'],['stg','Leads connected']];
+const onto={bk:'booked',rb:'rebook',B:'rebook'};
+
+/* ---- setup screen ---- */
+function form(){for(const k of['biz','ind','loc','zip','own'])$('f-'+k).value=S.f[k];$('f-area').selectedIndex=S.f.area;$('f-min').selectedIndex=S.f.min}
+function setup(){
+ $('trades').innerHTML=Object.keys(T).map(t=>`<button aria-pressed="${t===S.trade}" data-t="${t}">${t}</button>`).join('');
+ $('chain').innerHTML=CH.map((c,i)=>`<li class="${i<S.live?'on':''}">${ico(c[0])}${c[1]}</li>`).join('');
+ const L=S.live>=3,g=s=>esc(fill(s));
+ $('agent').className='agent'+(L?' live':'');
+ $('agent').innerHTML=`<div><span>Agent for ${g('{biz}')}</span><em>${S.live>=5?'Live':L?'Ready to test':'Waiting for form'}</em></div>
+ <div><h3>Opens with</h3><p>“Hi, this is Ava, the AI assistant at ${g('{biz}')}. You just asked about ${g('{ind}').toLowerCase()}.”</p></div>
+ <div><h3>Asks</h3><ul><li>Homeowner?</li><li>Starting within 3 months?</li><li>Budget set aside?</li><li>${g('{area}')}</li>${S.f.own?`<li>${g('{own}')}</li>`:''}</ul></div>
+ <div><h3>Won’t book</h3><ul><li>Not the homeowner</li><li>Starting after 3 months (calls back then)</li><li>${S.f.min==4?'Budget of $20,000 or less':'Budget under '+g('{min}')}</li></ul></div>
+ <div><h3>Gets leads from</h3><p>Meta ads, Google Ads and SEO, through one GoHighLevel pipeline</p></div>`;
+}
+let bt;
+$('trades').onclick=e=>{const t=e.target.dataset.t;if(t){clearInterval(bt);load(t);S.live=0;form();setup()}};
+$('form').oninput=()=>{for(const k of['biz','ind','loc','zip','own'])S.f[k]=$('f-'+k).value;S.f.area=$('f-area').selectedIndex;S.f.min=$('f-min').selectedIndex;setup()};
+$('form').onsubmit=e=>{e.preventDefault();clearInterval(bt);S.live=1;setup();bt=setInterval(()=>{S.live++;setup();if(S.live>=5)clearInterval(bt)},900);if(innerWidth<861)$('chain').scrollIntoView({block:'start'})};
+
+/* ---- workflow screens ---- */
+let G={},timer;
+const flow=()=>F[S.v],steps=()=>Object.values(flow().s)[S.sc];
+function draw(){
+ const f=flow();if(!f)return;
+ const W=Math.max($('wrap').clientWidth,860),cw=W/6,nw=Math.min(cw-42,132),pad=52,H=(f.rows-1)*f.rh+pad*2,C=$('canvas');
+ C.style.cssText=`width:${W}px;height:${H}px`;G={};
+ for(const[k,[c,r,,,z]]of Object.entries(f.n)){const w=z==2?Math.min(cw*1.22,176):nw,h=z?46:84;G[k]={x:cw*(c+.5),y:pad+r*f.rh,w,h}}
+ let ps='',ls='';
+ f.e.forEach(([a,b,k,l],i)=>{const A=G[a],B=G[b],R=B.x>A.x?1:-1,g=6;let d,lx,ly,an='middle';
+  if(k==='v'){const D=B.y>A.y?1:-1;d=`M${A.x} ${A.y+D*A.h/2}V${B.y-D*(B.h/2+g)}`;lx=A.x+9;ly=(A.y+B.y)/2+5;an='start'}
+  else if(k==='vh'){d=`M${A.x} ${A.y+A.h/2}V${B.y}H${B.x-R*(B.w/2+g)}`;lx=A.x+9;ly=(A.y+B.y)/2+5;an='start'}
+  else if(k==='hv'){const D=B.y>A.y?1:-1;d=`M${A.x+R*A.w/2} ${A.y}H${B.x}V${B.y-D*(B.h/2+g)}`;lx=B.x+9;ly=(A.y+B.y)/2+5;an='start'}
+  else if(k==='el'){const m=(A.x+R*A.w/2+B.x-R*B.w/2)/2;d=`M${A.x+R*A.w/2} ${A.y}H${m}V${B.y}H${B.x-R*(B.w/2+g)}`;lx=m+8;ly=(A.y+B.y)/2+5;an='start'}
+  else{d=`M${A.x+R*A.w/2} ${A.y}H${B.x-R*(B.w/2+g)}`;lx=(A.x+R*A.w/2+B.x-R*B.w/2)/2;ly=A.y-9}
+  ps+=`<path id="e${i}" d="${d}" marker-end="url(#ar)"/>`;if(l)ls+=`<text x="${lx}" y="${ly}" text-anchor="${an}">${l}</text>`});
+ C.innerHTML=`<svg aria-hidden="true"><defs><marker id="ar" viewBox="0 0 8 8" refX="5" refY="4" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--ink);stroke:none;opacity:1"/></marker></defs>${ps}${ls}</svg>`+Object.entries(f.n).map(([k,[,,t,l,z]])=>`<div class="node ${t}${z?' wide':''}" id="n-${k}" style="left:${G[k].x}px;top:${G[k].y}px;width:${G[k].w}px;height:${G[k].h}px">${ico(t)}<span>${l}</span></div>`).join('')+'<div class="tok" id="tok"></div>';
+ paint();
+}
+function paint(move){
+ const f=flow(),st=steps(),k=S.k,cur=st[k],seen=st.slice(0,k+1);
+ for(const id in f.n)$('n-'+id).className=$('n-'+id).className.replace(/ (now|seen)/g,'')+(id===cur[0]?' now':seen.some(s=>s[0]===id)?' seen':'');
+ f.e.forEach(([a,b],i)=>$('e'+i).classList.toggle('hot',seen.some((s,j)=>j&&s[0]===b&&seen[j-1][0]===a)));
+ $('board').innerHTML=STG.map((s,i)=>`<div class="stage${i===cur[1]?' on':''}">${s}${i===cur[1]?`<div class="lead">Dana Miller<small>${i===1?`Follow-up ${cur[5]||1} of 7`:S.trade}</small></div>`:''}</div>`).join('');
+ const bw=$('board').parentNode;bw.scrollLeft=$('board').children[cur[1]].offsetLeft-$('board').offsetLeft-60;
+ $('cap').textContent=fill(cur[2]);
+ let last='';
+ $('chat').innerHTML=seen.map(s=>{const ty=f.n[s[0]][2],c=ty==='call'?'call':ty==='text'?'text':'';let h='';if(s[3]&&c){h=`<div class="ch ${c}">${ico(c)}${c==='call'?'Call':'Text'}, ${s[3]}</div>`}return h+(s[4]||'').split('|').filter(Boolean).map(m=>[m[0],fill(m.slice(2))]).filter(m=>m[1].trim()).map(m=>`<div class="${m[0]}">${esc(m[1])}</div>`).join('')}).join('');
+ $('chat').scrollTop=1e6;
+ $('prev').disabled=!k;$('next').disabled=k>=st.length-1;
+ $('play').textContent=timer?'Pause':k>=st.length-1?'Play again':'Play';
+ const o=k>=st.length-1&&onto[cur[0]];$('onward').hidden=!o||o===S.v;if(o){$('onward').href='#'+o;$('onward').textContent='Next: '+(o==='booked'?'appointment booked':'rebook')}
+ [...$('tries').children].forEach((l,i)=>l.classList.toggle('on',cur[1]===1&&(cur[5]||1)===i+1));
+ const w=$('wrap'),g=G[cur[0]];if(w.scrollWidth>w.clientWidth)w.scrollTo({left:g.x-w.clientWidth/2,behavior:'smooth'});
+ if(move&&k&&!matchMedia('(prefers-reduced-motion:reduce)').matches){const i=f.e.findIndex(([a,b])=>a===st[k-1][0]&&b===cur[0]);if(i>=0){const p=$('e'+i),n=p.getTotalLength(),t=$('tok'),t0=performance.now();const go=x=>{const q=Math.min((x-t0)/420,1);if(!t.isConnected)return;const o=p.getPointAtLength(n*q);t.style.left=o.x+'px';t.style.top=o.y+'px';t.style.opacity=q<1?1:0;if(q<1)requestAnimationFrame(go)};requestAnimationFrame(go)}}
+}
+const stop=()=>{clearInterval(timer);timer=0};
+const go=d=>{const n=S.k+d;if(n<0||n>=steps().length)return;S.k=n;paint(d>0)};
+function play(){stop();if(S.k>=steps().length-1)S.k=0;timer=setInterval(()=>{if(S.k>=steps().length-2)stop();go(1)},2200);paint()}
+$('play').onclick=()=>{if(timer){stop();paint()}else play()};
+$('next').onclick=()=>{stop();go(1)};$('prev').onclick=()=>{stop();go(-1)};
+const pills=()=>$('scen').innerHTML=Object.keys(flow().s).map((s,i)=>`<button aria-pressed="${i===S.sc}" data-i="${i}">${s}</button>`).join('');
+$('scen').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;S.sc=+i;S.k=0;pills();play();$('scen').children[i].focus()};
+addEventListener('keydown',e=>{if(!flow()||/INPUT|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();stop();go(e.key==='ArrowRight'?1:-1)}});
+
+function show(){
+ $('nav').innerHTML=NAV.map(([id,l,a],i)=>(a?(i===4?'<span>Add-ons</span>':''):i?'<i></i>':'')+`<a href="#${id}"${a?' class="add"':''}${id===S.v?' aria-current="page"':''}>${l}</a>`).join('');
+ const c=$('nav').querySelector('[aria-current]');$('nav').scrollLeft=c.offsetLeft-$('nav').offsetLeft-60;
+ const f=flow();$('v-setup').hidden=!!f;$('v-flow').hidden=!f;
+ if(!f){form();setup();return}
+ $('title').textContent=f.t;$('who').innerHTML=esc(f.who[0])+`<small>${esc(fill(f.who[1]))}</small>`;
+ $('cad').hidden=S.v!=='new-lead';pills();draw();
+}
+function route(){const h=location.hash.slice(1),v=NAV.some(n=>n[0]===h)?h:'setup';stop();if(v!==S.v){S.v=v;S.sc=0;S.k=0;scrollTo(0,0)}show()}
+$('tries').innerHTML=TRY.map((t,i)=>`<li><b>${i+1}</b>${t}</li>`).join('');
+addEventListener('hashchange',route);
+const ro=new ResizeObserver(()=>{if(flow())draw()});ro.observe($('wrap'));
+route();
+}
+</script>
+</body>
+</html>
